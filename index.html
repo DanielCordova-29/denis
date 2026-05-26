@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NaujoRide — Transporte local en Navojoa</title>
+  <meta name="description" content="La app de transporte hecha en Navojoa para Navojoa. Tarifas justas, conductores locales de confianza y viajes compartidos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0d0d0d;
+      --white: #f5f2eb;
+      --yellow: #f0c040;
+      --yellow-dark: #c99a10;
+      --gray: #1a1a1a;
+      --gray2: #2a2a2a;
+      --muted: #888;
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2rem;
+      background: rgba(13,13,13,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(240,192,64,0.1);
+    }
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--yellow);
+      letter-spacing: -0.02em;
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--white); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--muted); font-size: 0.875rem; text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--yellow); color: var(--black);
+      font-family: var(--font-body); font-weight: 500; font-size: 0.875rem;
+      border: none; border-radius: 100px; padding: 0.6rem 1.4rem;
+      cursor: pointer; text-decoration: none; transition: background 0.2s, transform 0.15s;
+    }
+    .nav-cta:hover { background: #f5cf6a; transform: translateY(-1px); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 8rem 2rem 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(240,192,64,0.08) 0%, transparent 70%);
+    }
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0.03;
+      background-image: linear-gradient(var(--white) 1px, transparent 1px),
+                        linear-gradient(90deg, var(--white) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+    .hero-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(240,192,64,0.1); border: 1px solid rgba(240,192,64,0.25);
+      border-radius: 100px; padding: 0.35rem 1rem;
+      font-size: 0.8rem; color: var(--yellow);
+      margin-bottom: 1.75rem;
+      animation: fadeUp 0.6s ease both;
+    }
+    .hero-tag::before {
+      content: ''; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--yellow); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.6s 0.1s ease both;
+    }
+    .hero h1 em { color: var(--yellow); font-style: normal; }
+
+    .hero-desc {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: #aaa;
+      max-width: 520px;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.6s 0.2s ease both;
+    }
+
+    .hero-actions {
+      display: flex; flex-wrap: wrap; gap: 1rem; align-items: center;
+      animation: fadeUp 0.6s 0.3s ease both;
+    }
+    .btn-primary {
+      background: var(--yellow); color: var(--black);
+      font-family: var(--font-body); font-weight: 500; font-size: 1rem;
+      border: none; border-radius: 100px; padding: 0.85rem 2rem;
+      cursor: pointer; text-decoration: none; display: inline-block;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover { background: #f5cf6a; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(240,192,64,0.25); }
+
+    .btn-secondary {
+      background: transparent; color: var(--white);
+      font-family: var(--font-body); font-weight: 400; font-size: 1rem;
+      border: 1px solid rgba(255,255,255,0.2); border-radius: 100px; padding: 0.85rem 2rem;
+      cursor: pointer; text-decoration: none; display: inline-block;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover { border-color: rgba(255,255,255,0.5); transform: translateY(-2px); }
+
+    .hero-stats {
+      display: flex; flex-wrap: wrap; gap: 2.5rem;
+      margin-top: 4rem; padding-top: 2.5rem;
+      border-top: 1px solid rgba(255,255,255,0.07);
+      animation: fadeUp 0.6s 0.4s ease both;
+    }
+    .stat-item {}
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem; font-weight: 700;
+      color: var(--yellow);
+    }
+    .stat-label { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+    /* FEATURES */
+    .section { padding: 6rem 2rem; }
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block;
+      background: rgba(240,192,64,0.1); color: var(--yellow);
+      border-radius: 100px; padding: 0.3rem 1rem; font-size: 0.75rem;
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 800; line-height: 1.1;
+      letter-spacing: -0.025em;
+      margin-bottom: 1rem;
+    }
+    .section-title em { color: var(--yellow); font-style: normal; }
+    .section-sub { color: var(--muted); max-width: 520px; margin-bottom: 3.5rem; font-size: 1.05rem; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .feature-card {
+      background: var(--black);
+      padding: 2.5rem 2rem;
+      transition: background 0.3s;
+      position: relative; overflow: hidden;
+    }
+    .feature-card:hover { background: var(--gray); }
+    .feature-card.highlight { background: var(--gray2); }
+    .feature-card.highlight::before {
+      content: '★ Exclusivo';
+      position: absolute; top: 1.25rem; right: 1.25rem;
+      background: var(--yellow); color: var(--black);
+      font-size: 0.7rem; font-weight: 500; padding: 0.25rem 0.7rem;
+      border-radius: 100px;
+    }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.5rem; font-size: 1.4rem;
+    }
+    .feature-icon.yellow { background: rgba(240,192,64,0.15); }
+    .feature-icon.green  { background: rgba(60,180,120,0.15); }
+    .feature-icon.blue   { background: rgba(80,160,240,0.15); }
+    .feature-icon.pink   { background: rgba(220,100,160,0.15); }
+    .feature-icon.gray   { background: rgba(120,120,120,0.15); }
+    .feature-card h3 {
+      font-family: var(--font-display); font-size: 1.25rem; font-weight: 700;
+      margin-bottom: 0.6rem; letter-spacing: -0.01em;
+    }
+    .feature-card p { color: var(--muted); font-size: 0.93rem; line-height: 1.65; }
+
+    /* HOW IT WORKS */
+    .how-section { padding: 6rem 2rem; background: var(--gray); }
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 2rem; margin-top: 3rem; }
+    .step { position: relative; }
+    .step-num {
+      font-family: var(--font-display); font-size: 4rem; font-weight: 800;
+      color: rgba(240,192,64,0.15); line-height: 1; margin-bottom: 0.5rem;
+    }
+    .step h3 { font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 0.5rem; }
+    .step p { color: var(--muted); font-size: 0.9rem; }
+    .step-line {
+      position: absolute; top: 2rem; right: -1rem; width: calc(100% - 2rem);
+      height: 1px; background: rgba(255,255,255,0.06);
+    }
+    .step:last-child .step-line { display: none; }
+
+    /* COMPARE */
+    .compare-section { padding: 6rem 2rem; }
+    .compare-table {
+      width: 100%; border-collapse: collapse; margin-top: 3rem;
+      border-radius: 16px; overflow: hidden;
+    }
+    .compare-table th {
+      padding: 1.25rem 1.5rem; text-align: left;
+      font-family: var(--font-display); font-weight: 700; font-size: 0.95rem;
+      background: var(--gray);
+    }
+    .compare-table th.ours { background: var(--yellow); color: var(--black); }
+    .compare-table td {
+      padding: 1rem 1.5rem; border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 0.9rem; color: var(--muted);
+    }
+    .compare-table td.ours { background: rgba(240,192,64,0.05); color: var(--white); font-weight: 500; }
+    .compare-table td.first { color: var(--white); }
+    .check { color: #4caf82; }
+    .cross { color: #e05555; }
+
+    /* SHARED RIDE */
+    .shared-section { padding: 6rem 2rem; background: var(--gray); }
+    .shared-inner { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+    .shared-visual {
+      background: var(--black); border-radius: 20px; padding: 2rem;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .route-line { display: flex; flex-direction: column; gap: 0; }
+    .route-dot {
+      display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0;
+      font-size: 0.9rem;
+    }
+    .dot {
+      width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0;
+    }
+    .dot.origin { background: var(--yellow); }
+    .dot.pickup { background: #4caf82; }
+    .dot.dest   { background: #5090d0; }
+    .route-connector { width: 2px; height: 24px; background: rgba(255,255,255,0.1); margin-left: 6px; }
+    .price-split {
+      margin-top: 1.5rem; padding: 1.25rem;
+      background: rgba(240,192,64,0.08); border-radius: 12px;
+      border: 1px solid rgba(240,192,64,0.2);
+    }
+    .price-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 0.3rem 0; color: var(--muted); }
+    .price-row.total { color: var(--white); font-weight: 500; border-top: 1px solid rgba(255,255,255,0.08); margin-top: 0.5rem; padding-top: 0.75rem; }
+    .price-highlight { color: var(--yellow); font-weight: 700; font-size: 1.1rem; }
+
+    /* WAITLIST */
+    .waitlist-section { padding: 7rem 2rem; text-align: center; position: relative; overflow: hidden; }
+    .waitlist-bg {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(240,192,64,0.06) 0%, transparent 70%);
+    }
+    .waitlist-inner { max-width: 600px; margin: 0 auto; position: relative; z-index: 1; }
+    .waitlist-section .section-title { margin-bottom: 0.75rem; }
+    .waitlist-section .section-sub { margin: 0 auto 2.5rem; }
+    .form-row { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+    .form-input {
+      flex: 1; min-width: 220px; max-width: 340px;
+      background: var(--gray); border: 1px solid rgba(255,255,255,0.12); border-radius: 100px;
+      padding: 0.85rem 1.5rem; color: var(--white); font-family: var(--font-body); font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .form-input::placeholder { color: var(--muted); }
+    .form-input:focus { border-color: rgba(240,192,64,0.5); }
+    .form-select {
+      flex: 1; min-width: 160px;
+      background: var(--gray); border: 1px solid rgba(255,255,255,0.12); border-radius: 100px;
+      padding: 0.85rem 1.5rem; color: var(--white); font-family: var(--font-body); font-size: 0.95rem;
+      outline: none; cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 1.25rem center;
+      transition: border-color 0.2s;
+    }
+    .form-select:focus { border-color: rgba(240,192,64,0.5); }
+    #success-msg {
+      display: none; margin-top: 1.5rem;
+      background: rgba(76,175,130,0.12); border: 1px solid rgba(76,175,130,0.3);
+      border-radius: 12px; padding: 1rem 1.5rem; color: #4caf82; font-size: 0.95rem;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 3rem 2rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; flex-wrap: wrap; gap: 1rem;
+      justify-content: space-between; align-items: center;
+      color: var(--muted); font-size: 0.85rem;
+    }
+    .footer-logo { font-family: var(--font-display); color: var(--yellow); font-size: 1.1rem; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--white); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.25rem; }
+      .nav-links { display: none; }
+      .hero { padding: 6rem 1.25rem 4rem; }
+      .hero-stats { gap: 1.5rem; }
+      .section, .how-section, .compare-section, .shared-section, .waitlist-section { padding: 4rem 1.25rem; }
+      .shared-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+      .compare-table { font-size: 0.8rem; }
+      .compare-table th, .compare-table td { padding: 0.75rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">Naujvo<span>Ride</span></a>
+    <ul class="nav-links">
+      <li><a href="#funciones">Funciones</a></li>
+      <li><a href="#compartido">Viaje compartido</a></li>
+      <li><a href="#conductores">Conductores</a></li>
+    </ul>
+    <a href="#lista" class="nav-cta">Únete a la lista</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-tag">Próximamente en Navojoa, Sonora</div>
+      <h1>Tu ciudad.<br /><em>Tu app.</em></h1>
+      <p class="hero-desc">
+        Transporte justo hecho por conductores locales. Tarifas honestas, llegamos rápido,
+        y te conocemos porque somos de aquí.
+      </p>
+      <div class="hero-actions">
+        <a href="#lista" class="btn-primary">Quiero unirme →</a>
+        <a href="#funciones" class="btn-secondary">Ver cómo funciona</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-num">~15%</div>
+          <div class="stat-label">Comisión al conductor<br>(vs 27% de Uber)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">100%</div>
+          <div class="stat-label">Conductores<br>de Navojoa</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">÷2</div>
+          <div class="stat-label">Divide el viaje con<br>quien vaya de pasada</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="funciones">
+    <div class="section-inner">
+      <div class="reveal">
+        <div class="section-tag">Funciones</div>
+        <h2 class="section-title">Todo lo que necesitas,<br /><em>sin lo que te sobra</em></h2>
+        <p class="section-sub">Diseñada para Navojoa. Sin complicaciones, sin tarifas abusivas, sin conductores de otras ciudades que no conocen las colonias.</p>
+      </div>
+      <div class="features-grid reveal">
+        <div class="feature-card highlight">
+          <div class="feature-icon yellow">🛣️</div>
+          <h3>Viaje compartido</h3>
+          <p>Activa el modo compartido y recoge a alguien que vaya de pasada. El precio se divide automáticamente. Tú ganas más, ellos pagan menos.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon blue">🗺️</div>
+          <h3>Mapa en tiempo real</h3>
+          <p>Ve exactamente dónde está tu conductor y cuántos minutos faltan. Fluido, rápido, siempre actualizado.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon green">💳</div>
+          <h3>Pago con tarjeta o efectivo</h3>
+          <p>Guarda tu tarjeta y paga con un toque. O paga en efectivo si prefieres. Sin complicaciones.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon pink">⭐</div>
+          <h3>Conductor favorito</h3>
+          <p>¿Te cayó bien el conductor? Márcalo como favorito y pide que sea él quien te recoja la próxima vez.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon yellow">📅</div>
+          <h3>Viaje programado</h3>
+          <p>Agenda tu viaje al aeropuerto de Los Mochis desde la noche anterior. Sin estrés, sin sorpresas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon gray">📦</div>
+          <h3>Envío de paquetes</h3>
+          <p>¿Necesitas mandar algo a otra colonia? Un conductor que vaya de pasada lo puede llevar por ti.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="conductores">
+    <div class="section-inner">
+      <div class="reveal">
+        <div class="section-tag">Para conductores</div>
+        <h2 class="section-title">Gana <em>más</em> en cada viaje</h2>
+        <p class="section-sub">Si ya manejas con Uber o DiDi, ya sabes cuánto se llevan. Aquí la mayor parte del viaje es tuya.</p>
+      </div>
+      <div class="steps">
+        <div class="step reveal">
+          <div class="step-num">01</div>
+          <h3>Regístrate como conductor</h3>
+          <p>Sube tus documentos, verificamos tu perfil y en menos de 24 horas ya puedes aceptar viajes.</p>
+          <div class="step-line"></div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">02</div>
+          <h3>Acepta viajes cerca de ti</h3>
+          <p>Ves la ruta completa antes de aceptar. Sin sorpresas, sin viajes que no te convengan.</p>
+          <div class="step-line"></div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">03</div>
+          <h3>Activa el modo compartido</h3>
+          <p>En cualquier momento del viaje, activa la opción y la app busca pasajeros que vayan de camino.</p>
+          <div class="step-line"></div>
+        </div>
+        <div class="step reveal">
+          <div class="step-num">04</div>
+          <h3>Cobra al instante</h3>
+          <p>El dinero llega directo a tu cuenta. Retira cuando quieras, sin esperar días.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPARE -->
+  <section class="compare-section">
+    <div class="section-inner">
+      <div class="reveal">
+        <div class="section-tag">Comparación</div>
+        <h2 class="section-title">La diferencia <em>en números</em></h2>
+        <p class="section-sub">Con el mismo viaje de $100, esto es lo que se queda el conductor.</p>
+      </div>
+      <div class="reveal" style="overflow-x:auto">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Uber</th>
+              <th>DiDi</th>
+              <th class="ours">NaujoRide ✓</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="first">Comisión de la plataforma</td>
+              <td>27–30%</td>
+              <td>20–25%</td>
+              <td class="ours">10–15%</td>
+            </tr>
+            <tr>
+              <td class="first">Lo que gana el conductor en $100</td>
+              <td>$72</td>
+              <td>$78</td>
+              <td class="ours"><span class="price-highlight">$87</span></td>
+            </tr>
+            <tr>
+              <td class="first">Conductores locales de Navojoa</td>
+              <td><span class="cross">✗</span></td>
+              <td><span class="cross">✗</span></td>
+              <td class="ours"><span class="check">✓</span> Siempre</td>
+            </tr>
+            <tr>
+              <td class="first">Viaje compartido inteligente</td>
+              <td><span class="cross">✗</span></td>
+              <td><span class="cross">✗</span></td>
+              <td class="ours"><span class="check">✓</span> Exclusivo</td>
+            </tr>
+            <tr>
+              <td class="first">Conductor favorito</td>
+              <td><span class="cross">✗</span></td>
+              <td><span class="cross">✗</span></td>
+              <td class="ours"><span class="check">✓</span></td>
+            </tr>
+            <tr>
+              <td class="first">Soporte local Navojoa</td>
+              <td><span class="cross">✗</span></td>
+              <td><span class="cross">✗</span></td>
+              <td class="ours"><span class="check">✓</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHARED RIDE -->
+  <section class="shared-section" id="compartido">
+    <div class="shared-inner">
+      <div class="reveal">
+        <div class="section-tag">Viaje compartido</div>
+        <h2 class="section-title">Dos pasajeros,<br /><em>todos ganan</em></h2>
+        <p style="color:var(--muted); margin-bottom:1.5rem; font-size:1rem; line-height:1.7;">
+          El conductor activa el modo compartido. La app detecta automáticamente a alguien en la misma ruta.
+          El precio sube un poco para cada pasajero, pero el conductor se lleva más en total.
+        </p>
+        <p style="color:var(--muted); font-size:1rem; line-height:1.7;">
+          En Navojoa tiene mucho sentido: las colonias populares como Rastro, Independencia, Centenario
+          y el Centro están todas conectadas. Muchos viajes comparten el mismo camino.
+        </p>
+      </div>
+      <div class="reveal">
+        <div class="shared-visual">
+          <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:1.25rem;">Ejemplo de ruta</div>
+          <div class="route-line">
+            <div class="route-dot"><div class="dot origin"></div><span>Col. Rastro → Centro</span></div>
+            <div class="route-connector"></div>
+            <div class="route-dot"><div class="dot pickup"></div><span style="color:#4caf82">+ Pickup Col. Centenario (de pasada)</span></div>
+            <div class="route-connector"></div>
+            <div class="route-dot"><div class="dot dest"></div><span>Destino: Centro Navojoa</span></div>
+          </div>
+
+          <div class="price-split">
+            <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:0.75rem;">Desglose del precio</div>
+            <div class="price-row"><span>Viaje solo (antes)</span><span>$80</span></div>
+            <div class="price-row"><span>Pasajero 1 paga</span><span>$50</span></div>
+            <div class="price-row"><span>Pasajero 2 paga</span><span>$50</span></div>
+            <div class="price-row total"><span>Conductor cobra</span><span class="price-highlight">$100 🎉</span></div>
+          </div>
+          <p style="font-size:0.78rem; color:var(--muted); margin-top:1rem;">
+            Cada pasajero ahorra $30. El conductor gana $20 más. Todos contentos.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WAITLIST -->
+  <section class="waitlist-section" id="lista">
+    <div class="waitlist-bg"></div>
+    <div class="waitlist-inner">
+      <div class="reveal">
+        <div class="section-tag">Lista de espera</div>
+        <h2 class="section-title">Sé de los <em>primeros</em></h2>
+        <p class="section-sub">Déjanos tu número y te avisamos cuando la app esté lista en Navojoa. Sin spam, solo una notificación.</p>
+      </div>
+      <form class="reveal" id="waitlist-form" onsubmit="handleSubmit(event)">
+        <div class="form-row">
+          <input class="form-input" type="text" placeholder="Tu nombre" id="name-input" required />
+          <input class="form-input" type="tel" placeholder="Tu número de WhatsApp" id="phone-input" required />
+        </div>
+        <div class="form-row" style="margin-top:0.75rem">
+          <select class="form-select" id="role-input">
+            <option value="">¿Eres...?</option>
+            <option value="pasajero">Pasajero / usuaria</option>
+            <option value="conductor">Conductor / chofer</option>
+            <option value="ambos">Ambos</option>
+          </select>
+          <button type="submit" class="btn-primary" style="flex:none">Apúntame →</button>
+        </div>
+      </form>
+      <div id="success-msg">
+        ✓ ¡Listo! Te avisamos en cuanto esté disponible en Navojoa. Gracias por apoyar algo local 🙌
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">NaujoRide</div>
+    <div>Hecho en Navojoa, Sonora 🌵</div>
+    <div>
+      <a href="mailto:hola@naujoride.mx">hola@naujoride.mx</a>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 80);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Waitlist form
+    function handleSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('name-input').value;
+      const phone = document.getElementById('phone-input').value;
+      const role = document.getElementById('role-input').value;
+
+      // Aquí conectarías tu backend o Google Sheets / Formspree
+      console.log('Nuevo registro:', { name, phone, role });
+
+      document.getElementById('waitlist-form').style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
+    }
+  </script>
+
+</body>
+</html>
